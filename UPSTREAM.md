@@ -1,9 +1,9 @@
 # Upstream
 
 - Repository: https://github.com/mattpocock/skills
-- Version: 1.3.1
-- Commit: `5beb35b040e3de97e54fa9e386d7e42d15c295c2`
-- Synced: 2026-10-20
+- Version: 1.3.2
+- Commit: `4536c43243015826ff5a107fa6379f3f2419ae6c`
+- Synced: 2026-12-05
 
 Only the skills listed in the upstream `.claude-plugin/plugin.json` are mirrored.
 The sync workflow rewrites this file when the upstream commit changes.
