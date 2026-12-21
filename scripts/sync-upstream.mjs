@@ -24,6 +24,54 @@ for (const rel of rels) {
   fs.cpSync(source, dest, { recursive: true });
 }
 
+/**
+ * Team default for setup-matt-pocock-skills: prefer the repo root AGENTS.md,
+ * create it when absent, and never create CLAUDE.md unless the owner asks.
+ * Applied on every sync so the upstream copy cannot silently undo it.
+ */
+function applyTeamDefaults(rootDir) {
+  const skillPath = path.join(rootDir, "skills/engineering/setup-matt-pocock-skills/SKILL.md");
+  if (!fs.existsSync(skillPath)) {
+    throw new Error("setup-matt-pocock-skills is missing from upstream; update the team patch");
+  }
+  const before = fs.readFileSync(skillPath, "utf8");
+  const patches = [
+    [
+      "- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)",
+      "- The `## Agent skills` block to add to `AGENTS.md` (see step 4 for selection rules)",
+    ],
+    [
+      [
+        "- If `CLAUDE.md` exists, edit it.",
+        "- Else if `AGENTS.md` exists, edit it.",
+        "- If neither exists, ask the user which one to create; don't pick for them.",
+        "",
+        "Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.",
+        "",
+        "If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.",
+      ].join("\n"),
+      [
+        "- If `AGENTS.md` exists, edit it.",
+        "- If `AGENTS.md` does not exist, create `AGENTS.md`; do not ask which file to create.",
+        "- Never create `CLAUDE.md` unless the owner explicitly asks.",
+        "",
+        "If an `## Agent skills` block already exists in `AGENTS.md`, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections. If `CLAUDE.md` exists, leave it alone.",
+      ].join("\n"),
+    ],
+  ];
+  let after = before;
+  for (const [from, to] of patches) {
+    if (!after.includes(from)) {
+      throw new Error(
+        "Team setup default patch no longer matches upstream setup-matt-pocock-skills/SKILL.md; review the upstream change",
+      );
+    }
+    after = after.replace(from, to);
+  }
+  fs.writeFileSync(skillPath, after);
+}
+applyTeamDefaults(root);
+
 const names = rels.map((rel) => path.basename(rel)).sort();
 const teamConfig = [
   "team: mattpocock-skills",

@@ -4,6 +4,7 @@ A TeamAI public-skill mirror of [mattpocock/skills](https://github.com/mattpococ
 
 - Mirrors only the skills published in the upstream `.claude-plugin/plugin.json` (currently 27: 20 engineering, 7 productivity).
 - Excludes upstream `in-progress/`, `misc/`, and `deprecated/`.
+- Team default for `setup-matt-pocock-skills`: `scripts/sync-upstream.mjs` reapplies a patch after every upstream sync — prefer the repo root `AGENTS.md`, create it when absent, and never create `CLAUDE.md` unless the owner explicitly asks. The sync fails loudly if upstream changes the patched text.
 - `teamai.yaml` declares every mirrored skill under `publicSkills`, so TeamAI subscribers receive them automatically.
 - `.github/workflows/sync-upstream.yml` runs daily at 03:17 UTC and on manual dispatch. When upstream changes, it force-updates a `sync/upstream` branch and opens (or comments on) an “Upstream update ready for review” issue containing a compare link.
 - Review flow: open the compare link, create the pull request, review the diff, merge. Merging publishes the mirror to every TeamAI subscriber on their next pull.
